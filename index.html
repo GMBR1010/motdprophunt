@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMBR - Prop Hunt</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000000 0%, #0a0a0a 50%, #111111 100%);
+            min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            color: #39ff14;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #39ff14;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14;
+            animation: float 15s infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(180deg, rgba(57, 255, 20, 0.1) 0%, transparent 100%);
+            border: 2px solid #39ff14;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(57, 255, 20, 0.1) 50%, transparent 60%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .flag {
+            font-size: 45px;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .server-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2em;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14, 0 0 40px #39ff14;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gamemode {
+            font-size: 1.3em;
+            color: #00ff00;
+            font-weight: 600;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 25px;
+            background: rgba(57, 255, 20, 0.05);
+            border-left: 4px solid #39ff14;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .welcome h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6em;
+            margin-bottom: 12px;
+            text-shadow: 0 0 15px #39ff14;
+        }
+
+        .welcome p {
+            font-size: 1.1em;
+            color: #aaffaa;
+            line-height: 1.5;
+        }
+
+        .section {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(57, 255, 20, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: #39ff14;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #39ff14;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+
+        .rules-list {
+            list-style: none;
+        }
+
+        .rules-list li {
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: rgba(57, 255, 20, 0.05);
+            border-radius: 8px;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .rules-list li:hover {
+            background: rgba(57, 255, 20, 0.1);
+            border-left-color: #39ff14;
+            transform: translateX(5px);
+        }
+
+        .rules-list li .number {
+            background: #39ff14;
+            color: #000;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85em;
+            flex-shrink: 0;
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .role-card {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .role-card.props {
+            border-color: #00aaff;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.2);
+        }
+
+        .role-card.hunters {
+            border-color: #ff4444;
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.2);
+        }
+
+        .role-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            margin-bottom: 8px;
+        }
+
+        .role-card.props h3 { color: #00aaff; }
+        .role-card.hunters h3 { color: #ff4444; }
+
+        .role-card p {
+            color: #aaa;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .role-card ul {
+            text-align: left;
+            margin-top: 12px;
+            padding-left: 18px;
+        }
+
+        .role-card ul li {
+            color: #ccc;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .command-item {
+            background: rgba(57, 255, 20, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            border-left: 3px solid #39ff14;
+            text-align: center;
+        }
+
+        .command-item code {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 4px 8px;
+            border-radius: 5px;
+            color: #39ff14;
+            font-size: 1em;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .command-item span {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(57, 255, 20, 0.1) 0%, rgba(0, 0, 0, 0.3) 100%);
+            border: 1px solid rgba(57, 255, 20, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .info-box h4 {
+            color: #39ff14;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .info-box p {
+            color: #aaa;
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+
+        .discord-section {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(57, 255, 20, 0.1) 0%, rgba(0, 0, 0, 0.6) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(57, 255, 20, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .discord-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #39ff14;
+        }
+
+        .discord-section p {
+            font-size: 1.1em;
+            color: #aaffaa;
+            margin-bottom: 15px;
+        }
+
+        .discord-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #39ff14 0%, #00cc00 100%);
+            color: #000;
+            padding: 12px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.4);
+            cursor: pointer;
+            border: none;
+        }
+
+        .discord-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 15px;
+            border-top: 1px solid rgba(57, 255, 20, 0.3);
+        }
+
+        .footer p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .footer .highlight {
+            color: #39ff14;
+            font-weight: 600;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+            98% { transform: translate(2px, 2px); }
+        }
+
+        .glitch:hover {
+            animation: glitch 0.3s infinite;
+        }
+
+        /* Botão de fechar */
+        .close-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.9em;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 68, 68, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <!-- Botão Fechar -->
+    <button class="close-btn" onclick="closeMOTD()">✕ FECHAR</button>
+
+    <!-- Partículas de fundo -->
+    <div class="particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 1.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 4.5s;"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="flag">🇧🇷</div>
+            <h1 class="server-name glitch">GMBR</h1>
+            <p class="gamemode">Prop Hunt</p>
+        </div>
+
+        <!-- Welcome -->
+        <div class="welcome">
+            <h2>🎭 Bem-vindo ao Servidor! 🎭</h2>
+            <p>Esconda-se como um objeto ou cace os Props escondidos!<br>
+            Divirta-se e respeite as regras!</p>
+        </div>
+
+        <!-- Regras -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📜</span>
+                Regras do Servidor
+            </h2>
+            <ul class="rules-list">
+                <li>
+                    <span class="number">1</span>
+                    <span>Respeite todos os jogadores — sem toxicidade, racismo ou ofensas.</span>
+                </li>
+                <li>
+                    <span class="number">2</span>
+                    <span>Não use cheats, hacks ou scripts — ban permanente!</span>
+                </li>
+                <li>
+                    <span class="number">3</span>
+                    <span>Ghosting é proibido — não revele posições pelo Discord/chat.</span>
+                </li>
+                <li>
+                    <span class="number">4</span>
+                    <span>Não abuse de bugs ou exploits — jogue de forma justa!</span>
+                </li>
+                <li>
+                    <span class="number">5</span>
+                    <span>Props não podem ficar em locais inacessíveis ou fora do mapa.</span>
+                </li>
+                <li>
+                    <span class="number">6</span>
+                    <span>Hunters não podem fazer spawn kill — espere o round começar!</span>
+                </li>
+                <li>
+                    <span class="number">7</span>
+                    <span>Siga as instruções dos administradores.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Como Jogar -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🎮</span>
+                Como Jogar
+            </h2>
+            <div class="roles-grid">
+                <div class="role-card props">
+                    <h3>📦 Props</h3>
+                    <p>Transforme-se em objetos e esconda-se!</p>
+                    <ul>
+                        <li><strong>E</strong> — Virar objeto</li>
+                        <li><strong>Shift</strong> — Travar rotação</li>
+                        <li><strong>F3</strong> — Usar taunt</li>
+                        <li>Sobreviva até o tempo acabar!</li>
+                    </ul>
+                </div>
+                <div class="role-card hunters">
+                    <h3>🔫 Hunters</h3>
+                    <p>Encontre e elimine todos os Props!</p>
+                    <ul>
+                        <li>Começa cego por alguns segundos</li>
+                        <li>Atirar errado = perder vida</li>
+                        <li>Ouça os taunts dos Props</li>
+                        <li>Elimine todos para vencer!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comandos -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">⌨️</span>
+                Comandos
+            </h2>
+            <div class="commands-grid">
+                <div class="command-item">
+                    <code>F1</code>
+                    <span>Ajuda</span>
+                </div>
+                <div class="command-item">
+                    <code>F3</code>
+                    <span>Taunt</span>
+                </div>
+                <div class="command-item">
+                    <code>F4</code>
+                    <span>PointShop</span>
+                </div>
+                <div class="command-item">
+                    <code>!motd</code>
+                    <span>Ver regras</span>
+                </div>
+                <div class="command-item">
+                    <code>!rtv</code>
+                    <span>Trocar mapa</span>
+                </div>
+                <div class="command-item">
+                    <code>TAB</code>
+                    <span>Placar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discord -->
+        <div class="discord-section">
+            <h2>💬 Entre na Comunidade!</h2>
+            <p>Discord para novidades, eventos e bate-papo!</p>
+            <a href="https://discord.gg/bWXGYYZpps" target="_blank" class="discord-btn" onclick="openDiscord(event)">
+                🎮 DISCORD
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Servidor hospedado com 💚 no <span class="highlight">Brasil</span></p>
+            <p style="margin-top: 8px; color: #444;">© 2025 GMBR - Todos os direitos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        // Função para fechar o MOTD (ULX)
+        function closeMOTD() {
+            // Método 1: Console command do GMod
+            if (typeof gmod !== 'undefined' && gmod.closeHtmlWindow) {
+                gmod.closeHtmlWindow();
+            }
+            // Método 2: Comando ULX
+            else if (typeof console !== 'undefined') {
+                try {
+                    console.log("RUNLUA:GAMEMODE:HideTeam()");
+                    console.log("RUNLUA:gui.HideGameUI()");
+                } catch(e) {}
+            }
+            // Método 3: Fecha a janela
+            try {
+                window.close();
+            } catch(e) {}
+            
+            // Método 4: Esconde o conteúdo
+            document.body.style.display = 'none';
+        }
+
+        // Função para abrir o Discord
+        function openDiscord(event) {
+            if (event) event.preventDefault();
+            var discordUrl = 'https://discord.gg/bWXGYYZpps';
+            
+            // Abre em nova aba/janela
+            var win = window.open(discordUrl, '_blank');
+            
+            // Fallback
+            if (!win || win.closed || typeof win.closed == 'undefined') {
+                window.location.href = discordUrl;
+            }
+        }
+
+        // Tecla ESC para fechar
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' || e.keyCode === 27) {
+                closeMOTD();
+            }
+        });
+    </script>
+</body>
+</html>
